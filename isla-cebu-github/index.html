@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#063f51">
+  <meta name="description" content="Find five places to visit in Cebu, explore an interactive island map and plan your route from a Cebu city or town.">
+  <title>Discover Cebu · Isla Cebu</title>
+  <link rel="icon" href="assets/sun.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/photos/cebu-coast.webp" as="image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900;1000&family=Satisfy&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="css/main.css" rel="stylesheet">
+  <link href="css/map.css" rel="stylesheet">
+  <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+  <script defer src="js/config.js"></script>
+  <script defer src="js/spots.js"></script>
+  <script defer src="js/nearby.js"></script>
+  <script defer src="js/origins.js"></script>
+  <script defer src="js/routes.js"></script>
+  <script defer src="js/google-map.js"></script>
+  <script defer src="js/preview-map.js"></script>
+  <script defer src="js/markers.js"></script>
+  <script defer src="js/map-controls.js"></script>
+  <script defer src="js/map.js"></script>
+  <script defer src="js/planner.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body data-view="home">
+  <a href="#main" class="visually-hidden-focusable position-absolute z-3 bg-white p-3">Skip to content</a>
+  <header class="site-header">
+    <nav class="navbar navbar-expand-lg navbar-dark site-width" aria-label="Main">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="#home">
+        <img src="assets/sun.svg" width="48" height="42" alt="">Isla Cebu
+      </a>
+      <div class="header-actions d-flex align-items-center gap-2 order-lg-last">
+        <button class="btn glass-btn rounded-pill saved-button" data-bs-toggle="offcanvas" data-bs-target="#saved" aria-controls="saved">
+          <i class="bi bi-bookmark" aria-hidden="true"></i> Saved<span id="saved-count"></span>
+        </button>
+        <button class="navbar-toggler border-0 p-2" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
+          aria-controls="menu" aria-expanded="false" aria-label="Toggle menu"><i class="bi bi-list"></i></button>
+      </div>
+      <div class="collapse navbar-collapse" id="menu">
+        <ul class="navbar-nav align-items-lg-center mx-auto">
+          <li class="nav-item"><a id="home-link" href="#home" class="nav-link">Home</a></li>
+          <li class="nav-item"><a id="map-link" href="#map" class="nav-link">Island Map</a></li>
+          <li class="nav-item dropdown">
+            <button id="spot-link" class="nav-link" data-bs-toggle="dropdown" aria-expanded="false">
+              Destinations <i class="bi bi-chevron-down ms-1" aria-hidden="true"></i>
+            </button>
+            <ul class="dropdown-menu" id="destination-menu"></ul>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="modal" data-bs-target="#guide">Travel Tips</button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="modal" data-bs-target="#project">About</button>
+          </li>
+        </ul>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <noscript><p class="alert alert-info mt-5">Please enable JavaScript to explore the island map.</p></noscript>
+    <section id="home" class="view hero text-white" aria-labelledby="home-title">
+      <div id="gallery" class="carousel slide carousel-fade position-absolute top-0 start-0 w-100 h-100"
+        aria-label="Cebu scenery" aria-roledescription="carousel">
+        <div class="carousel-inner h-100">
+          <div class="carousel-item active h-100">
+            <img class="scene santa-fe" alt="An aerial view of turquoise water and beach huts along the shore of Santa Fe, Bantayan Island." src="assets/photos/cebu-coast.webp" fetchpriority="high">
+          </div>
+        </div>
+      </div>
+      <div class="hero-content site-width position-relative">
+        <h1 id="home-title">
+          <span class="script">Discover</span>
+          <span class="island-name">Cebu<svg class="sun-rays" viewBox="0 0 88 79" aria-hidden="true">
+            <path d="M4 47C5 36 11 7 16 4c5-4 13 1 11 8S13 44 9 49c-3 3-6 2-5-2ZM28 54c5-10 27-34 33-35 6-2 12 6 7 11-5 6-28 21-36 27-4 2-6 1-4-3ZM39 72c11-5 33-14 41-12 6 2 6 12-2 13l-38 3c-4 0-5-2-1-4Z"/>
+          </svg></span>
+        </h1>
+        <p>From turquoise shores to mountain peaks, explore five unforgettable stops in the heart of the Philippines.</p>
+        <a href="#map" class="btn btn-sun rounded-pill">
+          <i class="bi bi-map" aria-hidden="true"></i> Explore the Map <i class="bi bi-arrow-right" aria-hidden="true"></i>
+        </a>
+      </div>
+      <a id="scene-link" class="scene-link glass-btn rounded-pill" href="#bantayan">
+        <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>
+        <span id="scene-title" aria-live="polite">Bantayan Island</span>
+        <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+      </a>
+      <div class="gallery-controls site-width d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center gap-2 gap-sm-3">
+          <button class="btn glass-btn round-btn" data-bs-target="#gallery" data-bs-slide="prev" aria-label="Previous photo">
+            <i class="bi bi-arrow-left"></i>
+          </button>
+          <button class="btn glass-btn round-btn" data-bs-target="#gallery" data-bs-slide="next" aria-label="Next photo">
+            <i class="bi bi-arrow-right"></i>
+          </button>
+          <div class="slide-count d-none d-sm-flex align-items-center gap-3 ms-2" aria-hidden="true">
+            <span id="current-number">01</span>
+            <div class="progress"><div class="progress-bar" id="slide-progress"></div></div>
+            <span class="opacity-75">05</span>
+          </div>
+        </div>
+        <div class="d-flex thumbnails" id="thumbnails" role="group" aria-label="Choose scenery"></div>
+      </div>
+    </section>
+
+    <!-- One map stays mounted as the visitor opens a guide or asks for a route. -->
+    <section id="explorer" class="view explorer" hidden aria-label="Cebu island explorer">
+      <div class="map-stage">
+        <div id="map-canvas" aria-label="Interactive satellite map of Cebu"></div>
+        <aside id="pin-preview" aria-hidden="true" hidden>
+          <div class="preview-photos"></div>
+          <div class="preview-info"><strong></strong><span></span></div>
+        </aside>
+        <div id="map-status" role="status" hidden></div>
+        <div id="map-tools" class="d-flex gap-2">
+          <button type="button" id="recenter" class="btn map-tool rounded-pill shadow-sm" aria-label="Recenter map" title="Recenter map">
+            <i class="bi bi-crosshair" aria-hidden="true"></i> <span>Recenter</span>
+          </button>
+          <div class="dropdown">
+            <button class="btn map-tool rounded-pill shadow-sm" id="layers-toggle" type="button"
+                    data-bs-toggle="dropdown" data-bs-auto-close="outside" data-bs-display="static"
+                    aria-expanded="false" aria-controls="map-options" aria-label="Map layers, filters and legend" title="Map layers and filters">
+              <i class="bi bi-layers" aria-hidden="true"></i> <span>Layers</span>
+            </button>
+            <div id="map-options" class="dropdown-menu border-0 shadow-lg rounded-4 p-3">
+              <fieldset>
+                <legend class="filter-heading">Map view</legend>
+                <div class="d-flex gap-1 mode-buttons">
+                  <input type="radio" class="btn-check" name="map-type" id="roadmap" value="roadmap">
+                  <label class="btn" for="roadmap"><i class="bi bi-map"></i>Standard</label>
+                  <input type="radio" class="btn-check" name="map-type" id="satellite" value="satellite" checked>
+                  <label class="btn" for="satellite"><i class="bi bi-globe-asia-australia"></i>Satellite</label>
+                  <input type="radio" class="btn-check" name="map-type" id="terrain" value="terrain">
+                  <label class="btn" for="terrain"><i class="bi bi-triangle"></i>Terrain</label>
+                </div>
+                <div id="labels-option" class="form-check form-switch mt-2 mb-0">
+                  <input class="form-check-input" type="checkbox" role="switch" id="map-labels" checked>
+                  <label class="form-check-label" for="map-labels">Street names</label>
+                </div>
+              </fieldset>
+              <div class="d-flex align-items-center justify-content-between border-top mt-2 pt-2">
+                <h2 class="filter-heading mb-0">Pins &amp; legend</h2>
+                <button id="reset-filters" type="button" class="btn btn-link p-0 small" disabled>Show all</button>
+              </div>
+              <div id="pin-filters" role="group" aria-label="Show on map"></div>
+              <a id="street-view" class="d-block border-top mt-2 pt-2" target="_blank" rel="noopener noreferrer" hidden>
+                <i class="bi bi-person-walking"></i> Street View in Google Maps <i class="bi bi-arrow-up-right"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="guide-panel" id="guide-panel">
+        <section id="overview" aria-labelledby="map-title">
+          <span class="eyebrow"><i class="bi bi-geo-alt-fill"></i> Cebu, Philippines</span>
+          <h1 id="map-title">Island Map</h1>
+          <p>Choose a stop to zoom in and explore.</p>
+          <nav id="checkpoints" class="list-group" aria-label="Five destinations"></nav>
+        </section>
+
+        <article id="spot" hidden aria-labelledby="spot-title">
+          <div class="d-flex align-items-center justify-content-between">
+            <a href="#map" class="back-link"><i class="bi bi-arrow-left"></i> All destinations</a>
+            <button class="btn rounded-circle" id="save-spot" aria-label="Save destination" aria-pressed="false">
+              <i class="bi bi-bookmark"></i>
+            </button>
+          </div>
+          <h1 id="spot-title" tabindex="-1"></h1>
+          <div class="place-meta"><i class="bi bi-geo-alt"></i> <span id="spot-location"></span>
+            <span aria-hidden="true"> · </span><span id="spot-category"></span>
+          </div>
+          <nav class="nav nav-underline" aria-label="Destination sections">
+            <button type="button" class="nav-link active" id="about-tab" aria-controls="about" aria-pressed="true">
+              <i class="bi bi-images"></i> Overview
+            </button>
+            <button type="button" class="nav-link" id="nearby-tab" aria-controls="nearby" aria-pressed="false">
+              <i class="bi bi-geo-alt"></i> Nearby
+            </button>
+            <button type="button" class="nav-link" id="directions-tab" aria-controls="planner" aria-pressed="false">
+              <i class="bi bi-sign-turn-right"></i> Directions
+            </button>
+          </nav>
+          <div id="about" class="spot-info">
+            <div class="spot-gallery">
+              <button type="button" id="feature-photo" data-photo="0" data-bs-toggle="modal" data-bs-target="#photo-viewer" aria-label="Enlarge selected photo">
+                <img alt="">
+                <span><i class="bi bi-arrows-fullscreen"></i> <span id="photo-count"></span></span>
+              </button>
+              <div id="photos" class="d-flex gap-2" role="group" aria-label="Choose a destination photo"></div>
+            </div>
+            <dl id="visit-facts" class="row row-cols-2 g-0" aria-label="Quick visitor information"></dl>
+            <p id="spot-description"></p>
+            <button type="button" id="browse-nearby" class="btn nearby-link rounded-pill">
+              <i class="bi bi-geo-alt-fill"></i> <span></span> <i class="bi bi-arrow-right"></i>
+            </button>
+            <h2>Best things to do</h2>
+            <ol class="list-unstyled" id="activities"></ol>
+            <div class="tip d-flex gap-2">
+              <i class="bi bi-lightbulb"></i>
+              <div><span id="visit-tip"></span>
+                <a id="tourism-link" target="_blank" rel="noopener noreferrer">Visitor guide <i class="bi bi-arrow-up-right"></i></a>
+              </div>
+            </div>
+            <button class="btn btn-sun rounded-pill w-100 fs-6 mt-4" id="plan-trip">Plan your route <i class="bi bi-arrow-right"></i></button>
+            <nav class="spot-nav d-flex justify-content-between" aria-label="Other destinations">
+              <a id="prev-spot"></a>
+              <a id="next-spot"></a>
+            </nav>
+          </div>
+          <div id="nearby" hidden>
+            <div id="nearby-places">
+              <p class="small mb-3" id="distance-note"></p>
+              <div id="nearby-list" class="list-group"></div>
+            </div>
+            <article id="nearby-detail" hidden aria-labelledby="nearby-title">
+              <button type="button" id="nearby-back" class="btn p-0 mb-3 back-link small">
+                <i class="bi bi-arrow-left"></i> All nearby places
+              </button>
+              <div id="nearby-meta" class="eyebrow mb-1"></div>
+              <h2 id="nearby-title" tabindex="-1"></h2>
+              <button type="button" id="nearby-photo" data-bs-toggle="modal" data-bs-target="#photo-viewer"
+                      aria-label="Enlarge nearby photo"><img alt=""></button>
+              <p id="nearby-caption" class="small mt-1 mb-3"></p>
+              <p id="nearby-description"></p>
+              <button type="button" class="btn btn-sun rounded-pill w-100 fs-6 mb-3" id="nearby-route">
+                <i class="bi bi-sign-turn-right"></i> Get directions
+              </button>
+              <div class="tip d-flex gap-2">
+                <i class="bi bi-lightbulb"></i> <span id="nearby-tip"></span>
+              </div>
+            </article>
+          </div>
+          <div id="planner" hidden>
+            <form id="route-form">
+              <div class="btn-group w-100 mb-3 route-mode" role="group" aria-label="Route type">
+                <input type="radio" class="btn-check" name="route-type" id="cebu-mode" checked>
+                <label class="btn" for="cebu-mode">From Cebu</label>
+                <input type="radio" class="btn-check" name="route-type" id="local-mode">
+                <label class="btn" for="local-mode">Nearby trip</label>
+              </div>
+              <fieldset id="cebu-fields">
+                <label class="form-label fw-bold" for="origin">Starting point in Cebu</label>
+                <select id="origin" class="form-select" required>
+                  <option value="">Choose a city, town or transport hub</option>
+                </select>
+                <p id="arrival" class="my-3"></p>
+              </fieldset>
+              <fieldset id="local-fields" hidden disabled>
+                <div class="local-points">
+                  <div>
+                    <label for="local-from" class="form-label fw-bold">A · From</label>
+                    <select id="local-from" class="form-select" required></select>
+                    <label for="local-to" class="form-label fw-bold mt-2">B · To</label>
+                    <select id="local-to" class="form-select" required></select>
+                  </div>
+                  <button type="button" id="swap-stops" class="btn rounded-circle" title="Swap stops" aria-label="Swap start and destination">
+                    <i class="bi bi-arrow-down-up"></i>
+                  </button>
+                </div>
+                <label class="form-label fw-bold mt-3" for="travel-mode">Travel by</label>
+                <select id="travel-mode" class="form-select mb-3">
+                  <option value="walking">Walking</option>
+                  <option value="driving">Driving</option>
+                </select>
+                <p id="foot-note" class="small" hidden>The last stretch of this trail is on foot.</p>
+              </fieldset>
+              <button class="btn btn-sun rounded-pill fs-6 w-100" id="show-route" type="submit" disabled>
+                <i class="bi bi-signpost-split"></i> Show route
+              </button>
+            </form>
+            <div id="route-status" role="status"></div>
+            <a class="btn external-route" id="maps-link" target="_blank" rel="noopener noreferrer" hidden>
+              Open in Google Maps <i class="bi bi-arrow-up-right"></i>
+            </a>
+            <div id="directions"></div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <div id="photo-viewer" class="modal fade" tabindex="-1" aria-labelledby="photo-caption">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+      <figure class="modal-content border-0 p-0 text-white text-center">
+        <button type="button" class="btn glass-btn round-btn close-photo" data-bs-dismiss="modal" aria-label="Close photos">
+          <i class="bi bi-x-lg"></i>
+        </button>
+        <img id="large-photo" alt="">
+        <button type="button" class="btn glass-btn round-btn prev-photo" aria-label="Previous photo"><i class="bi bi-chevron-left"></i></button>
+        <button type="button" class="btn glass-btn round-btn next-photo" aria-label="Next photo"><i class="bi bi-chevron-right"></i></button>
+        <figcaption id="photo-caption" aria-live="polite"></figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <aside id="saved" class="offcanvas offcanvas-end" tabindex="-1" aria-labelledby="saved-title">
+    <div class="offcanvas-header">
+      <h2 id="saved-title" class="offcanvas-title fs-4 fw-bold">Saved destinations</h2>
+      <button class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body" id="saved-list"></div>
+  </aside>
+
+  <div id="guide" class="modal fade" tabindex="-1" aria-labelledby="guide-title">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content border-0">
+        <div class="modal-header border-0">
+          <h2 id="guide-title" class="modal-title fs-4 fw-bold">Cebu travel tips</h2>
+          <button class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body pt-0">
+          <h3><i class="bi bi-sun"></i> Choose your season</h3>
+          <p>December through May is usually drier. Check local conditions before a boat trip, a hike or a day at the falls.</p>
+          <h3><i class="bi bi-bus-front"></i> Find the right terminal</h3>
+          <p>In Cebu City, start at the North Bus Terminal for Hagnaya Port and Bantayan. Use the South Bus Terminal for Moalboal, Badian and Dalaguete.</p>
+          <h3><i class="bi bi-water"></i> Allow time for crossings</h3>
+          <p>Confirm sailing times and space for vehicles with the ferry operator. Keep your return trip in mind when planning an island visit.</p>
+          <h3><i class="bi bi-geo-alt"></i> Explore nearby</h3>
+          <p>Hover over a place to preview its photos or tap it for details and local tips. Use Nearby trip to connect two places. Zoom out toward another destination to return to the island map.</p>
+          <h3><i class="bi bi-bookmark"></i> Build a shortlist</h3>
+          <p>Tap the bookmark on any destination to keep it in Saved on this device.</p>
+          <div class="border-top pt-3 d-flex justify-content-between gap-3">
+            <a href="https://tourism.cebu.gov.ph/explore/" target="_blank" rel="noopener noreferrer">Cebu tourism <i class="bi bi-arrow-up-right"></i></a>
+            <button type="button" class="btn btn-link p-0 fw-bold small" data-bs-toggle="modal" data-bs-target="#project">About &amp; sources</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="project" class="modal fade" tabindex="-1" aria-labelledby="project-title">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content border-0">
+        <div class="modal-header border-0">
+          <h2 id="project-title" class="modal-title fs-4 fw-bold">About Isla Cebu</h2>
+          <button class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body pt-0">
+          <p>From the sandbar at Kota Beach to the ridges of Osmeña Peak, this interactive map brings together five destinations and 22 nearby places in Cebu.</p>
+          <div class="student-card">
+            <div class="d-flex align-items-center gap-2 gap-sm-3">
+              <img class="student-avatar" src="assets/nikko.jpg" width="88" height="88"
+                alt="Nikko Luis B. Bernabe in his graduation gown" loading="lazy">
+              <div>
+                <h3 class="m-0">Nikko Luis B. Bernabe</h3>
+                <p class="small mt-1 mb-0">BSIT · IT22S1</p>
+              </div>
+            </div>
+            <div class="border-top pt-3 mt-3 small">
+              <strong>IT 012 – Platform Technologies</strong>
+              <p class="mb-0 mt-1">Assignment 1.2 · HTML, JavaScript and CSS</p>
+            </div>
+          </div>
+          <details class="project-notes">
+            <summary>Photos &amp; sources</summary>
+            <p>BongVideos Production photographed <a href="https://www.pexels.com/photo/aerial-photography-of-seashore-2524370/">the Santa Fe shoreline on Bantayan Island</a> from above. The opening photo is available under the <a href="https://www.pexels.com/license/">Pexels License</a>.</p>
+            <p>The guide photos come from Wikimedia Commons. They and their WebP copies use <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> unless marked otherwise.
+              The photos were resized and compressed, and the site crops some previews to fit the screen.</p>
+            <p>Some food photos show example dishes, and the Mantalongon images show the surrounding highlands.</p>
+            <h3>Bantayan Island</h3>
+            <ul>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Beach_in_Santa_Fe,_Bantayan_Island.jpg">Beach in Santa Fe, Bantayan Island</a> by SYKE Travel &amp; Tours</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Beach_of_Bantayan_2017_with_bangka_2.jpg">Beach of Bantayan 2017 with bangka 2</a> by Øyvind Holmstad</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Mangrove_at_Obo-ob,_Bantayan.JPG">Mangrove at Obo-ob, Bantayan</a> by John Martin PERRY · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Kota_Sandbar.jpg">The white sand of Kota Sandbar in Santa Fe</a> by Herbertkikoy</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Balidbid_Lagoon.jpg">An aerial view of Balidbid Lagoon in Santa Fe</a> by Herbertkikoy</li>
+            </ul>
+            <h3>Magellan’s Cross</h3>
+            <ul>
+              <li><a href="https://commons.wikimedia.org/wiki/File:The_Magellan%27s_Cross_Interior.jpg">The Magellan’s Cross Interior</a> by EdseastresD600</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Plaza_Sugbu_and_the_Magellan%27s_Cross_Pavilion_in_Cebu_City.jpg">Plaza Sugbu and the Magellan’s Cross Pavilion in Cebu City</a> by Alvin Casitas</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Heritage_Fort_San_Pedro_in_Cebu_City.jpg">Heritage Fort San Pedro in Cebu City</a> by Claudio monceda</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Ceiling_painting_above_the_Magellan%27s_Cross_pavilion.jpg">The ceiling mural inside Magellan’s Cross Pavilion</a> by Juanitoooww</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Plaza_Sugbu%2C_Magellan%27s_Cross_drone_view_%28Cebu_City%3B_01-21-2025%29.jpg">Plaza Sugbu and Magellan’s Cross Pavilion from above</a> by Patrickroque01</li>
+            </ul>
+            <h3>Moalboal</h3>
+            <ul>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Sardine_run_over_seafloor_in_Moalboal_01.jpg">Sardine run over seafloor in Moalboal 01</a> by Iampjanz</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Sea_Turtle_in_Moalboal_01.jpg">Sea Turtle in Moalboal 01</a> by Iampjanz</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Cebu_Sunset.jpg">Cebu Sunset</a> by Tobyw87</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:A_view_from_the_top_of_Pescador_Island_%28Unsplash%29.jpg">An aerial view of Pescador Island off Moalboal</a> by Ken Suarez · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a></li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Sea_floor_in_Panagsama_Beach%2C_Moalboal_01.jpg">Beneath the surface off Panagsama Beach</a> by Iampjanz</li>
+            </ul>
+            <h3>Kawasan Falls</h3>
+            <ul>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Kawasan_Falls_Cebu.jpg">Kawasan Falls Cebu</a> by Rollymagpayo</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Kawasan_River_Canyon.jpg">Kawasan River Canyon</a> by A.C.T. Alejandre</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Kawasan_Falls_and_the_Matutinao_River_Canyon.jpg">Kawasan Falls and the Matutinao River Canyon</a> by MikelleBandin</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Kawasan_Falls_Level_2%2C_Badian%2C_Cebu_in_2026.jpg">The second tier of Kawasan Falls</a> by A.C.T. Alejandre</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Kawasan_falls_drop.jpg">The final drop on the Kawasan canyoneering route</a> by AntonTeope001</li>
+            </ul>
+            <h3>Osmeña Peak</h3>
+            <ul>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Osme%C3%B1a_Peak,_Cebu,_Philippines.jpg">Osmeña Peak, Cebu, Philippines</a> by Tyrll Adolf Itong</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Osmena_Peak_-_Cebu.jpg">Osmena Peak - Cebu</a> by Doyyyyyj</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Osme%C3%B1a_Peak_Trail_Marker,_Dalaguete,_Cebu.jpg">Osmeña Peak Trail Marker, Dalaguete, Cebu</a> by MikelleBandin</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Osme%C3%B1a_Peak%27s_Sunset.jpg">Visitors watching the sunset on Osmeña Peak</a> by choypictures (Rogel Tura) · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a></li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Osme%C3%B1a_Peak_summit_%28Dalaguete%2C_Cebu%3B_01-20-2023%29.jpg">The summit of Osmeña Peak in Dalaguete</a> by Patrickroque01</li>
+            </ul>
+            <h3>Nearby places</h3>
+            <ul>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Flavorful_Grilled_Squid.jpg">Flavorful Grilled Squid</a> by Eximiousincorp</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Sugar_Beach_Bantayan.jpg">Sugar Beach Bantayan</a> by Mike Gonzalez (TheCoffee) · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Basilica_Minore_del_Santo_Ni%C3%B1o_de_Cebu_facade_%28Osme%C3%B1a_Boulevard%2C_Cebu_City%3B_01-14-2023%29.jpg">Basilica Minore del Santo Niño de Cebu façade</a> by Patrickroque01</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Pus%C3%B4_Village%2C_Carbon_Cebu_City.jpg">Pusô Village, Carbon Cebu City</a> by Myla Gracielle</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Plaza_Independencia%2C_Cebu_City%2C_Jan_2024.jpg">Plaza Independencia, Cebu City, Jan 2024</a> by Ralff Nestor Nacor</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Sizzling_Sisig_Set.jpg">Sizzling Sisig Set</a> by Herbertkikoy</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Moalboal_Seaside_Park.jpg">Moalboal Seaside Park</a> by Rhiane Diamond</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Basdako_Beach_Moalboal.jpg">Basdako Beach Moalboal</a> by George Parrilla · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Inihaw_na_baboy_%28Filipino_pork_barbecue_on_skewers%29.jpg">Inihaw na baboy (Filipino pork barbecue on skewers)</a> by Obsidian Soul</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Lambug_beach%2C_Badian%2C_Cebu%2C_Philippines_-_Flickr.jpg">Lambug beach, Badian, Cebu, Philippines</a> by Su--May · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Mantalongon_village_view_from_Osme%C3%B1a_Peak_%28Dalaguete%2C_Cebu%3B_01-20-2023%29.jpg">Mantalongon village view from Osmeña Peak</a> by Patrickroque01</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Mantalongon_hills_%28Dalaguete%2C_Cebu%3B_01-20-2023%29.jpg">Mantalongon hills</a> by Patrickroque01</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Carrots_in_Carbon_Public_Market.jpg">Carrots in Carbon Public Market</a> by LadyPinayForever · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Cebu_Cathedral_%28front_view%29%2C_Jan_2024.jpg">Cebu Cathedral, front view</a> by Ralff Nestor Nacor</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Ancestral_House_in_parian_san_diego.jpg">Ancestral house in Parián</a> by Claudio monceda</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Ogtong_Cave_Natural_Pool%2C_Santa_Fe%2C_Bantayan_Island%2C_Cebu.jpg">Ogtong Cave Natural Pool</a> by MikelleBandin</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Moalboal_church.jpg">Moalboal church</a> by john valentine ii · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></li>
+            </ul>
+          </details>
+          <details class="project-notes">
+            <summary>Map &amp; travel references</summary>
+            <p>With a Google Maps API key, this site uses <a href="https://www.google.com/maps">Google Maps</a>
+              for street maps, satellite imagery, terrain and directions. The non-commercial demo uses
+              <a href="https://project-osrm.org/">OSRM</a> for routes.</p>
+            <p>The demo’s satellite layer uses <a href="https://cloudless.eox.at/">EOxCloudless 2016</a>
+              by <a href="https://eox.at/">EOX IT Services GmbH</a>.
+              It contains modified Copernicus Sentinel data 2016 &amp; 2017,
+              licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+              The <a href="https://maps.eox.at/">EOX Maps</a> street, terrain and label layers use data from
+              <a href="https://www.naturalearthdata.com/">Natural Earth</a> and
+              <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>.
+              Rendering © <a href="https://eox.at/">EOX</a>.</p>
+            <p>Location references include <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> and
+              <a href="https://www.philatlas.com/visayas/r07/cebu.html">PhilAtlas</a>.
+              The <a href="docs/travel.md">destination notes</a>, <a href="docs/nearby.md">nearby place notes</a> and <a href="docs/origins.md">route notes</a> list travel references.</p>
+          </details>
+          <details class="project-notes">
+            <summary>Terms &amp; privacy</summary>
+            <p>Use this guide to plan your trip. Confirm access and ferry schedules locally.
+              The Google Maps features are subject to the <a href="https://policies.google.com/terms">Google Terms of Service</a>
+              and the <a href="https://www.google.com/help/terms_maps/">Google Maps additional terms</a>.
+              The keyless route preview is for non-commercial use.</p>
+            <h3>Privacy</h3>
+            <p>Isla Cebu stores saved destination IDs in this browser. Remove them under Saved or clear site data.
+              The site uses the starting point you choose and does not request your device’s GPS position.
+              Showing a route shares the selected endpoints with Google Maps or, in preview mode, the
+              <a href="https://routing.openstreetmap.de/about.html">OSRM routing service</a>.
+              Opening Google Maps shares the trip or the selected Street View coordinates with Google.</p>
+            <p>Loading maps, fonts and libraries sends web requests including your IP address to providers
+              such as Google, EOX and jsDelivr. The <a href="https://policies.google.com/privacy">Google Privacy Policy</a>
+              applies to Google services used here.</p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
