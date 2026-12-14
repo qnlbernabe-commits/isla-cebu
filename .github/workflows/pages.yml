@@ -1,0 +1,68 @@
+name: Deploy Isla Cebu
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Prepare the website
+        working-directory: isla-cebu-github
+        env:
+          GOOGLE_MAPS_KEY: ${{ secrets.GOOGLE_MAPS_KEY }}
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const key = process.env.GOOGLE_MAPS_KEY?.trim();
+          if (!key) {
+            console.error("::error::Add GOOGLE_MAPS_KEY as a repository secret in Settings > Secrets and variables > Actions, then run Deploy Isla Cebu again.");
+            process.exit(1);
+          }
+
+          fs.mkdirSync("_site/js", { recursive: true });
+          fs.copyFileSync("index.html", "_site/index.html");
+          for (const folder of ["assets", "css"]) {
+            fs.cpSync(folder, "_site/" + folder, { recursive: true });
+          }
+          for (const file of fs.readdirSync("js")) {
+            if (file.endsWith(".js") && !file.startsWith("config.")) {
+              fs.copyFileSync("js/" + file, "_site/js/" + file);
+            }
+          }
+
+          // The deployed browser key is public. Keep it out of the source and logs.
+          fs.writeFileSync("_site/js/config.js", "const GOOGLE_MAPS_KEY = " + JSON.stringify(key) + ";\n");
+          NODE
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: isla-cebu-github/_site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
